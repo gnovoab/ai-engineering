@@ -29,4 +29,4 @@ Findings:
 - [ ] No new dependency, or the dependency was reviewed for known CVEs
 
 ## Human Approval
-- [ ] Code owner has reviewed and approved (1 approval required)
+- [ ] Code owner has read the agent pre-review and made the merge decision (solo repo: no required approval count; `check` must pass)

@@ -61,7 +61,7 @@ Thin bridges that point individual AI tools at the core definitions. See `adapte
 - **Never push directly to `main`.** All changes go through a branch and a pull request.
 - **Branch names:** `feature/<short-name>`, `fix/<short-name>`, `release/<version>`, or `chore/<short-name>`.
 - **Agent pre-review:** Before a PR is opened for human review, an agent runs the relevant checklist and records its findings in the PR description. Agents do not approve PRs. Use the Code Reviewer for code and config, QA Engineer for tests and coverage, and Security Reviewer for dependencies, auth, and exposed endpoints.
-- **Human approval:** Exactly **1 approving review** from a code owner is required before merge. The code owner gives the final approval after reading the agent pre-review.
+- **Human decision:** The code owner reads the agent pre-review and makes the final merge decision. GitHub does not allow an author to approve their own pull request, so for a single-maintainer repository the required approval count is 0. The merge gate is the `check` status check plus a completed agent pre-review. When a second maintainer joins, raise the required approvals to 1 and update this section.
 - **Required status checks:** `./gradlew check` must pass before merge.
 - **Merge rule:** Only merge when every Blocker and Critical or High finding from the pre-review is resolved.
 
