@@ -64,6 +64,12 @@ nullaway {
     annotatedPackages.add('com.example.aiengineering')
 }
 
+// Local runs use the dev profile so Swagger and Prometheus are available.
+// Deployed environments run without it and keep developer endpoints hidden.
+bootRun {
+    systemProperty 'spring.profiles.active', System.getProperty('spring.profiles.active', 'dev')
+}
+
 spotless {
     java {
         palantirJavaFormat()
@@ -108,9 +114,14 @@ jacocoTestCoverageVerification {
     }
     afterEvaluate {
         // The application entry point is bootstrap code, not business logic.
-        classDirectories.setFrom(files(classDirectories.files.collect {
+        def analyzed = classDirectories.files.collect {
             fileTree(dir: it, exclude: ['**/AiEngineeringApplication.class'])
-        }))
+        }
+        // Fail instead of passing silently when nothing is left to measure.
+        if (analyzed.every { it.isEmpty() }) {
+            throw new GradleException('JaCoCo coverage verification found no classes to analyze.')
+        }
+        classDirectories.setFrom(files(analyzed))
     }
 }
 
@@ -120,7 +131,8 @@ pitest {
     excludedClasses = ['com.example.aiengineering.AiEngineeringApplication']
     outputFormats = ['XML', 'HTML']
     timestampedReports = false
-    failWhenNoMutations = false
+    failWhenNoMutations = true
+    mutationThreshold = 80
 }
 
 check {

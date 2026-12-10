@@ -14,12 +14,12 @@ logging:
     format:
       console: ecs
 
+# Default (production-like) exposure. Developer tooling is enabled only in the dev profile.
 management:
   endpoints:
     web:
-      # Restrict prometheus and other endpoints per environment (see skills/backend/observability-setup.md).
       exposure:
-        include: health,info,prometheus
+        include: health,info
   endpoint:
     health:
       probes:
@@ -27,10 +27,10 @@ management:
       show-details: never
   tracing:
     sampling:
-      probability: 1.0
+      probability: 0.1
 
 springdoc:
   api-docs:
-    path: /v3/api-docs
+    enabled: false
   swagger-ui:
-    path: /swagger-ui.html
+    enabled: false

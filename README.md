@@ -29,11 +29,15 @@ This repository is also a runnable Spring Boot starter (Java 21, Spring Boot 4.2
 ./gradlew bootRun   # starts on http://localhost:8080
 ```
 
-| Endpoint | Purpose |
-| --- | --- |
-| `/actuator/health` | Health (liveness and readiness probes) |
-| `/v3/api-docs` | OpenAPI 3.1 document |
-| `/swagger-ui.html` | Swagger UI |
+| Endpoint | Purpose | Profile |
+| --- | --- | --- |
+| `/actuator/health` | Health (liveness and readiness probes) | Always |
+| `/v1/greetings/{name}` | Sample feature endpoint | Always |
+| `/v3/api-docs` | OpenAPI 3.1 document | `dev` only |
+| `/swagger-ui.html` | Swagger UI | `dev` only |
+| `/actuator/prometheus` | Metrics | `dev` only |
+
+`./gradlew bootRun` uses the `dev` profile. A deployed jar runs without it, so the developer endpoints are hidden.
 
 | Path | Contents |
 | --- | --- |

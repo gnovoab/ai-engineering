@@ -1,0 +1,19 @@
+# Local development only. Activated by bootRun (see build.gradle) or spring.profiles.active=dev.
+# Never enable these settings in a deployed environment without Security Reviewer approval.
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  tracing:
+    sampling:
+      probability: 1.0
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html

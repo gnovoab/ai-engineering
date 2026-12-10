@@ -3,11 +3,12 @@
 Template agent configuration for software projects, with backend (Java / Spring Boot / Gradle) defaults.
 
 ## Project Context
-<!-- Customize per project -->
-- **Language / Runtime:** Java (e.g., Java 21)
-- **Framework:** Spring Boot
-- **Build Tool:** Gradle
-- **Architecture:** <!-- e.g., Hexagonal, Layered, Microservices -->
+- **Language / Runtime:** Java 21 (compiled with `--release 21`; local JDK 25 is also supported)
+- **Framework:** Spring Boot 4.2.0 (Spring Framework 7.1, Tomcat 11)
+- **Build Tool:** Gradle 9.9.3 via the wrapper (`./gradlew`)
+- **Architecture:** Layered, organized by feature package (`controller` → `service` → domain records). Example: `com.example.aiengineering.greeting`. Each feature stays in its own package so modules can be split later if needed.
+- **Profiles:** `dev` enables Swagger UI, `/v3/api-docs`, and Prometheus. `bootRun` activates `dev` by default. Deployed environments run without it.
+- **Quality gates:** `./gradlew check` (Spotless, Error Prone, NullAway, ArchUnit, tests, JaCoCo). `./gradlew pitest` for mutation testing (threshold 80%).
 
 ## Specialist Agents (`agents/`)
 Delegate or adopt the appropriate specialist role depending on the task:

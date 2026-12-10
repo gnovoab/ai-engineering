@@ -9,11 +9,13 @@ import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTe
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 @AutoConfigureRestTestClient
-@DisplayName("Platform endpoints")
+@ActiveProfiles("dev")
+@DisplayName("Platform endpoints in the dev profile")
 class PlatformEndpointsIntegrationTest {
 
     private static final MediaType OPENAPI_YAML = MediaType.parseMediaType("application/vnd.oai.openapi");
