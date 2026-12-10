@@ -112,16 +112,17 @@ jacocoTestCoverageVerification {
             }
         }
     }
+    // The file tree is lazy, so this is safe during configuration on a clean checkout.
     afterEvaluate {
-        // The application entry point is bootstrap code, not business logic.
-        def analyzed = classDirectories.files.collect {
+        classDirectories.setFrom(files(classDirectories.files.collect {
             fileTree(dir: it, exclude: ['**/AiEngineeringApplication.class'])
-        }
-        // Fail instead of passing silently when nothing is left to measure.
-        if (analyzed.every { it.isEmpty() }) {
+        }))
+    }
+    // classDirectories is finalized before the task action, so only read it here.
+    doFirst {
+        if (classDirectories.files.isEmpty()) {
             throw new GradleException('JaCoCo coverage verification found no classes to analyze.')
         }
-        classDirectories.setFrom(files(analyzed))
     }
 }
 
