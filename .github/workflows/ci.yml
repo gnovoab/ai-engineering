@@ -35,7 +35,10 @@ jobs:
         uses: gradle/actions/wrapper-validation@v6
 
       - name: Run check
-        run: ./gradlew check --no-daemon --stacktrace | tee build/check.log
+        run: |
+          set -o pipefail
+          mkdir -p build
+          ./gradlew check --no-daemon --stacktrace 2>&1 | tee build/check.log
 
       - name: Upload test and coverage reports
         if: always()
