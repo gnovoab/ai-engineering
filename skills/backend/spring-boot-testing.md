@@ -19,7 +19,7 @@ Write fast, deterministic unit tests and realistic integration tests for Spring 
 ## Standards
 - **Deterministic:** No `Thread.sleep`. Use Awaitility for async assertions. Control time with a `Clock` bean.
 - **Isolated:** Each test creates its own data. Clean up or use transactional rollback.
-- **Naming:** `methodUnderTest_scenario_expectedOutcome` or Given-When-Then display names.
+- **Naming:** Method names stay technical (`methodUnderTest_scenario_expectedOutcome`). Every test class and every `@Test` method also has a JUnit `@DisplayName` in plain language, so reports explain the behavior without reading the code. `@DisplayName` is not an OpenAPI annotation. Swagger operation names come from `@Operation(summary = "...")`.
 - **Structure:** Arrange, Act, Assert, with one behavior per test.
 - **Assertions:** Assert observable outcomes (status codes, response bodies, persisted state, emitted events) rather than internal calls.
 - **Shared setup:** Reuse Testcontainers through a shared base class, with containers started once per test suite.
@@ -31,7 +31,7 @@ Write fast, deterministic unit tests and realistic integration tests for Spring 
 3. **Write slice tests** for controller mapping, validation, and error responses (`ProblemDetail`).
 4. **Write integration tests** for the full request path:
    - Start the application context with Testcontainers.
-   - Call the endpoint with `MockMvc` or `WebTestClient`.
+   - Call the endpoint with `RestTestClient` (`@AutoConfigureRestTestClient`).
    - Verify persistence and outbound calls (WireMock).
 5. **Verify the Swagger endpoint** in an integration test: `/v3/api-docs` returns 200 and contains the new operation.
 6. **Cover resilience behavior** (retry, circuit open, timeout) using the Resilience Patterns skill.
@@ -46,5 +46,6 @@ Write fast, deterministic unit tests and realistic integration tests for Spring 
 - [ ] Unit tests cover business logic, edge cases, and error paths.
 - [ ] Integration tests cover the full request path and external boundaries.
 - [ ] Swagger endpoint test confirms the feature is documented.
+- [ ] Every test class and `@Test` method has a `@DisplayName` that states the behavior.
 - [ ] No flaky, skipped, or disabled tests remain.
 - [ ] `./gradlew check` passes with coverage thresholds met.

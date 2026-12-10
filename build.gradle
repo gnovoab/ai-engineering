@@ -1,0 +1,128 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.2.0'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'com.diffplug.spotless' version '8.12.0'
+    id 'net.ltgt.errorprone' version '5.2.0'
+    id 'net.ltgt.nullaway' version '3.3.0'
+    id 'jacoco'
+    id 'info.solidsoft.pitest' version '1.19.0'
+}
+
+group = 'com.example'
+version = '0.0.1-SNAPSHOT'
+description = 'AI Engineering backend service (Spring Boot)'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+    options.errorprone {
+        disableWarningsInGeneratedCode = true
+        nullaway {
+            error()
+        }
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Web, validation, and operations
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+
+    // API documentation (OpenAPI 3.1 via springdoc)
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1'
+
+    // Resilience (circuit breakers, retries)
+    implementation 'org.springframework.boot:spring-boot-starter-aspectj'
+    implementation 'io.github.resilience4j:resilience4j-spring-boot4:2.4.0'
+
+    // Observability (metrics and tracing)
+    implementation 'io.micrometer:micrometer-registry-prometheus'
+    implementation 'io.micrometer:micrometer-tracing-bridge-otel'
+
+    // Compile-time static analysis (Error Prone + NullAway)
+    errorprone 'com.google.errorprone:error_prone_core:2.53.0'
+    errorprone 'com.uber.nullaway:nullaway:0.14.4'
+
+    // Testing & Architecture enforcement
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.boot:spring-boot-resttestclient'
+    testImplementation 'com.tngtech.archunit:archunit:1.5.1'
+}
+
+nullaway {
+    annotatedPackages.add('com.example.aiengineering')
+}
+
+spotless {
+    java {
+        palantirJavaFormat()
+        removeUnusedImports()
+        trimTrailingWhitespace()
+        endWithNewline()
+    }
+}
+
+jacoco {
+    toolVersion = '0.8.16'
+}
+
+test {
+    useJUnitPlatform()
+    finalizedBy jacocoTestReport
+}
+
+jacocoTestReport {
+    dependsOn test
+    reports {
+        xml.required = true
+        html.required = true
+    }
+}
+
+jacocoTestCoverageVerification {
+    dependsOn jacocoTestReport
+    violationRules {
+        rule {
+            limit {
+                counter = 'LINE'
+                value = 'COVEREDRATIO'
+                minimum = 0.80
+            }
+            limit {
+                counter = 'BRANCH'
+                value = 'COVEREDRATIO'
+                minimum = 0.70
+            }
+        }
+    }
+    afterEvaluate {
+        // The application entry point is bootstrap code, not business logic.
+        classDirectories.setFrom(files(classDirectories.files.collect {
+            fileTree(dir: it, exclude: ['**/AiEngineeringApplication.class'])
+        }))
+    }
+}
+
+pitest {
+    junit5PluginVersion = '1.2.3'
+    targetClasses = ['com.example.aiengineering.*']
+    excludedClasses = ['com.example.aiengineering.AiEngineeringApplication']
+    outputFormats = ['XML', 'HTML']
+    timestampedReports = false
+    failWhenNoMutations = false
+}
+
+check {
+    dependsOn jacocoTestCoverageVerification
+}

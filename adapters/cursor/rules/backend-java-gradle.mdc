@@ -12,7 +12,7 @@ When working on backend code, follow these definitions:
 - Procedures:
   - Outbound call resilience: `skills/backend/resilience-patterns.md`
   - Logs, metrics, and tracing: `skills/backend/observability-setup.md`
-  - Checkstyle, PMD, SpotBugs, and JaCoCo: `skills/backend/gradle-static-analysis.md`
+  - Spotless, Error Prone, NullAway, ArchUnit, JaCoCo, and Pitest: `skills/backend/gradle-static-analysis.md`
   - OpenAPI 3.1 documentation and Swagger verification: `skills/backend/openapi-documentation.md`
   - Unit and integration tests: `skills/backend/spring-boot-testing.md`
 
