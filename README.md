@@ -19,6 +19,32 @@ ai-engineering/
     └── openai/
 ```
 
+## Application Scaffold
+
+This repository is also a runnable Spring Boot starter (Java 21, Spring Boot 4.2, Gradle 9.9.3).
+
+```bash
+./gradlew check     # Spotless, Error Prone, NullAway, ArchUnit, tests, JaCoCo coverage
+./gradlew pitest    # mutation testing
+./gradlew bootRun   # starts on http://localhost:8080
+```
+
+| Endpoint | Purpose | Profile |
+| --- | --- | --- |
+| `/actuator/health` | Health (liveness and readiness probes) | Always |
+| `/v1/greetings/{name}` | Sample feature endpoint | Always |
+| `/v3/api-docs` | OpenAPI 3.1 document | `dev` only |
+| `/swagger-ui.html` | Swagger UI | `dev` only |
+| `/actuator/prometheus` | Metrics | `dev` only |
+
+`./gradlew bootRun` uses the `dev` profile. A deployed jar runs without it, so the developer endpoints are hidden.
+
+| Path | Contents |
+| --- | --- |
+| `build.gradle`, `settings.gradle`, `gradle.properties` | Build, dependencies, and quality gates (Spotless, Error Prone, NullAway, ArchUnit, JaCoCo, Pitest) |
+| `src/main/` | Application code and `application.yml` |
+| `src/test/` | Unit, integration, and ArchUnit architecture tests |
+
 ## Core Concepts
 
 | Folder | Holds | Answers the question |
@@ -41,6 +67,7 @@ ai-engineering/
 | Security Reviewer | `agents/security-reviewer.md` |
 | Code Reviewer | `agents/code-reviewer.md` |
 | DevOps / CI-CD | `agents/devops-cicd.md` |
+| Upgrade & Modernization Advisor | `agents/upgrade-advisor.md` |
 
 ## Skills (Backend)
 

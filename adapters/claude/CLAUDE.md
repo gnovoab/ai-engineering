@@ -19,6 +19,6 @@
 - [ ] The task maps to a role in `agents/`. Read that file first.
 - [ ] A matching skill in `skills/` or `skills/backend/` exists. Follow it step by step.
 - [ ] A matching workflow in `workflows/` exists for end-to-end work. Follow its gates.
-- [ ] Backend changes pass `./gradlew check`. Do not suppress Checkstyle, PMD, SpotBugs, or JaCoCo findings.
+- [ ] Backend changes pass `./gradlew check`. Do not suppress Spotless, Error Prone, NullAway, ArchUnit, or JaCoCo findings.
 - [ ] No secrets, tokens, or credentials are added to code, config, or docs.
 - [ ] `agents/frontend-developer.md` is still a placeholder. Ask before doing frontend work that depends on it.

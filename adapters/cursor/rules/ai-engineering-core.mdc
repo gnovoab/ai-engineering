@@ -21,12 +21,13 @@ When a task maps to a specialist, read that role's file and follow it:
 - Security review: `agents/security-reviewer.md`
 - Code review: `agents/code-reviewer.md`
 - Pipelines, containers, and releases: `agents/devops-cicd.md`
+- Deprecations, upgrades, and modernization: `agents/upgrade-advisor.md`
 
 ## Following Procedures
 - For a repeatable task, check `skills/` first. Backend skills are in `skills/backend/`.
 - For end-to-end collaboration (feature, bug fix, release), follow the matching file in `workflows/`.
 
 ## Non-Negotiables
-- Do not disable, suppress, or weaken quality gates (Checkstyle, PMD, SpotBugs, JaCoCo, tests) to make a build pass.
+- Do not disable, suppress, or weaken quality gates (Spotless, Error Prone, NullAway, ArchUnit, JaCoCo, Pitest, tests) to make a build pass.
 - Do not commit secrets, tokens, or credentials.
 - Keep changes focused and minimal.

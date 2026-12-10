@@ -1,43 +1,35 @@
-# Skill: Gradle Static Analysis & Coverage
+# Skill: Gradle Static Analysis, Architecture & Coverage
 
-**Owners:** DevOps / CI-CD (pipeline and build setup), Backend Developer (keeping code compliant), QA Engineer (coverage thresholds), Code Reviewer (suppression review)
+**Owners:** DevOps / CI-CD (pipeline and build setup), Backend Developer (keeping code compliant), Architect (ArchUnit rules), QA Engineer (coverage & mutation thresholds), Code Reviewer (suppression review)
 
 ## Purpose
-Configure and enforce Checkstyle, PMD, SpotBugs, and JaCoCo through Gradle so that `./gradlew check` is the single quality gate for code.
+Configure and enforce modern Java quality gates—**Spotless**, **Error Prone + NullAway**, **ArchUnit**, **JaCoCo**, and **Pitest**—through Gradle so `./gradlew check` and `./gradlew pitest` catch formatting, bug, null-safety, architectural, and test-strength issues automatically.
 
 ## When to Use
 - Bootstrapping a new Gradle project.
-- Adding or changing quality rules, thresholds, or suppressions.
-- Diagnosing a failing `./gradlew check`.
+- Adding or changing quality rules, architecture tests, coverage thresholds, or suppressions.
+- Diagnosing a failing `./gradlew check` or `./gradlew pitest`.
 
 ## Standards
-- **Single gate:** `./gradlew check` runs tests, JaCoCo verification, Checkstyle, PMD, and SpotBugs. CI runs the same command.
-- **Fail on violation:** `ignoreFailures = false` for every analysis tool.
-- **Versioned rule sets:** Rule configuration lives in `config/checkstyle/`, `config/pmd/`, and `config/spotbugs/` and is committed to the repository.
-- **Suppressions are exceptions:** Each suppression requires a justification comment and Code Reviewer approval.
-- **Coverage:** JaCoCo verification enforces minimum line and branch coverage. Exclusions are limited to generated code and pure boilerplate.
+- **Single gate:** `./gradlew check` runs Spotless (`spotlessCheck`), Error Prone + NullAway (during `compileJava` / `compileTestJava`), unit/integration/ArchUnit tests, and JaCoCo coverage verification.
+- **Auto-formatting:** Run `./gradlew spotlessApply` to format code with Palantir Java Format. Do not debate formatting in code reviews.
+- **Compile-time safety:** Error Prone and NullAway run at compile time and fail the build on violations.
+- **Architecture as code:** Enforce package, layer, and coding rules (e.g., no field injection, no standard streams) with ArchUnit tests in `src/test/`.
+- **Coverage & mutation testing:** JaCoCo enforces minimum line (80%) and branch (70%) coverage; Pitest (`./gradlew pitest`) verifies that tests actually catch real mutations.
+- **Suppressions are exceptions:** Any `@SuppressWarnings` for Error Prone or NullAway requires a justification comment and Code Reviewer approval.
 
 ## Steps
-1. **Apply plugins** in the build script: `checkstyle`, `pmd`, `com.github.spotbugs`, and `jacoco`.
-2. **Configure Checkstyle** with a project rule file under `config/checkstyle/`. Set `maxWarnings = 0` and `ignoreFailures = false`.
-3. **Configure PMD** with a ruleset under `config/pmd/`. Enable the rule categories that matter to the project (best practices, error-prone, performance, security). Set `ignoreFailures = false`.
-4. **Configure SpotBugs** with an include/exclude filter under `config/spotbugs/`. Enable the find-sec-bugs plugin for security rules. Set `ignoreFailures = false`.
-5. **Configure JaCoCo:**
-   - Attach the agent to tests.
-   - Generate reports after tests.
-   - Add `jacocoTestCoverageVerification` with minimum line and branch thresholds, and wire it into `check`.
-6. **Wire the tasks:** Make `check` depend on `jacocoTestCoverageVerification`, and make `test` finalize with `jacocoTestReport`.
-7. **Run locally:** `./gradlew check`. Fix all findings before committing. Do not lower thresholds to pass.
-8. **Confirm in CI:** The pipeline runs `./gradlew check` and publishes reports (Checkstyle, PMD, SpotBugs, and JaCoCo HTML) as artifacts.
-
-## Troubleshooting
-- **Too many PMD or Checkstyle findings in legacy code:** Create a baseline only with Architect and Code Reviewer approval. Never disable rules globally to pass the build.
-- **SpotBugs false positive:** Add a narrow filter entry with a comment explaining why. Do not use a blanket exclude.
-- **Coverage drop:** Add tests for the uncovered branches. Do not add exclusions for business logic.
+1. **Apply plugins** in `build.gradle`: `com.diffplug.spotless`, `net.ltgt.errorprone`, `net.ltgt.nullaway`, `jacoco`, and `info.solidsoft.pitest`.
+2. **Configure Spotless** with `palantirJavaFormat()`, `removeUnusedImports()`, `trimTrailingWhitespace()`, and `endWithNewline()`.
+3. **Configure Error Prone + NullAway:** Add `error_prone_core` and `nullaway` to the `errorprone` configuration, set `nullaway.annotatedPackages`, and enable `nullaway { error() }` in `JavaCompile`.
+4. **Add ArchUnit tests** (`com.tngtech.archunit:archunit`) under `src/test/` to enforce architecture and dependency rules.
+5. **Configure JaCoCo:** Generate XML/HTML reports after `test` and wire `jacocoTestCoverageVerification` into `check`.
+6. **Configure Pitest:** Target application packages, exclude bootstrap/main classes, and run `./gradlew pitest` in CI or before release.
+7. **Run locally:** `./gradlew spotlessApply check pitest` and resolve all findings before committing.
 
 ## Definition of Done
-- [ ] `./gradlew check` runs all four tools and fails on any violation.
-- [ ] Rule files are committed under `config/`.
-- [ ] Every suppression has a justification and reviewer approval.
-- [ ] JaCoCo thresholds are met without exclusions for business logic.
-- [ ] CI runs the same gate and publishes reports.
+- [ ] `./gradlew check` runs Spotless, Error Prone + NullAway, tests (including ArchUnit), and JaCoCo verification, failing on any violation.
+- [ ] `./gradlew pitest` runs cleanly and reports mutation strength.
+- [ ] Every suppression has a justification comment and reviewer approval.
+- [ ] JaCoCo thresholds are met without excluding business logic.
+- [ ] CI runs `./gradlew check` and publishes coverage and mutation reports.
